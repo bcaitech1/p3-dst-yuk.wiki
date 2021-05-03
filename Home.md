@@ -1,5 +1,5 @@
 # 실험 HyperParameter
-- data_dir, model_dir 등등 공통적인 dirctory는 제외했습니다
+- data_dir, model_dir 등등 공통적인 argument는 제외했습니다
 - baseline과 다른 부분은 bold체와 기울기로 구분했습니다
 - 점수기준은 제출했을때 joint accuracy 기준입니다
 - 공통 HyperParameter와 architecture의 HyperParameter를 나누었습니다
