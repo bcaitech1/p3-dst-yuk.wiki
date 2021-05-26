@@ -1,0 +1,22 @@
+# decoder를 GRU에서 Transformer decoder로 변경.
+
+## overfitting issue
+ - 처음에는 decoder layer를 3개 쌓고 drop out rate를 0.05로 주고 학습하였음.
+ - 아래 그림에서 처럼 validation에 대한 joint goal accuracy(JGA)가 두번째 epoch부터 하락하면서 overfitting이 크게 나고 있음을 확인할 수 있었음.
+![image](https://user-images.githubusercontent.com/51700219/119657475-e867f200-be66-11eb-898c-e33119e9455a.png)
+ - drop out을 0.2로 해주었더니 아래처럼 약간은 나아졌으나 중간중간에 overfit이 계속 나는것이 보인다.
+![image](https://user-images.githubusercontent.com/51700219/119661037-d8eaa800-be6a-11eb-8b27-ea5800fda1db.png)
+ - 여기서 JGA가 0.81정도 되는 epoch의 모델을 제출해 보았다. baseline 모델은 JGA가 0.75정도 였으므로 리더보드상의 성능도 오를 것으로 기대했다.
+ - 그러나 제출하고 보니 기존모델보다도 낮게 나왔다. 결과는 아래와 같다.
+
+|모델|validation JGA|leaderboard JGA|
+|------|---|---|
+|TRADE baseline|0.75|0.70|
+|TRADE transformer decoder|0.81|0.67|
+ - validation set에 대한 결과가 더 좋은데 리더보드상의 결과는 더 나쁠 수가 있는지 생각해보았다.
+ - 아마 train, validation과 리더보드 데이터가 많이 다르다면 가능할 것 같다. 
+ - baseline 모델도 validation과 리더보드에 대한 JGA가 꽤 차이가 나니 그럴 수 있을 것 같다. 그렇다면 transfoer decoder를 쓴 모델은 overfit이 일어난 것이라 생각해 볼 수 있다.
+ - 그리고 중간중간에 validation data에 대한 JGA가 하락하는 모습도 현재의 모델이 drop out rate를 올렸음에도 아직 overfit에 취약한 모델이라는 것을 보여주는 것 같다.
+ - drop out을 0.4로 주고 decoder layer를 3개에서 2개로 줄였더니 validation에 대한 JGA가 아래 그림처럼 나왔다.
+![image](https://user-images.githubusercontent.com/51700219/119662739-ac379000-be6c-11eb-94da-d045f832a362.png)
+ - 이전보다 JGA가 더 안정적으로 오르고 있는 모습을 볼 수 있다. 이때도 JGA가 0.81일 때의 모델을 제출하였더니 리더보드 상에서는 0.71로 나왔다.  
