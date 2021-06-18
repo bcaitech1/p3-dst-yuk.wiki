@@ -20,3 +20,9 @@
  - drop out을 0.4로 주고 decoder layer를 3개에서 2개로 줄였더니 validation에 대한 JGA가 아래 그림처럼 나왔다.
 ![image](https://user-images.githubusercontent.com/51700219/119662739-ac379000-be6c-11eb-94da-d045f832a362.png)
  - 이전보다 JGA가 더 안정적으로 오르고 있는 모습을 볼 수 있다. 이때도 JGA가 0.81일 때의 모델을 제출하였더니 리더보드 상에서는 0.71로 나왔다.  
+
+## transformer decoder를 사용시 P^history를 제거해 보았다.
+ - Transformer의 decoder는 encoder의 output과도 attention을 수행하므로 이를 통해 dialogue context를 반영할 수 있을 것이라 생각하였다..
+ - 오히려 p^history를 scatter_add를 통해 최종 확률분포에 반영하는 방식은 뭔가 휴리스틱하다는 느낌이 들었다(data-driven way가 아닌 것 같음).
+ - 또한 p^gen을 통해 더해주는 부분도 모델의 표현력을 제한시키는 것처럼 보였다.
+ - P^history를 빼고 하니 성능이 아주 약간 좋아졌다. 의미있는 차이는 아닌 듯 하지만 쓸데없는 계산을 없앴다는 점에서 의미가 있는 것 같다.
