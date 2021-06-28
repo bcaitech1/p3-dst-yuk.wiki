@@ -3,8 +3,10 @@
 ## overfitting issue
  - 처음에는 decoder layer를 3개 쌓고 drop out rate를 0.05로 주고 학습하였음.
  - 아래 그림에서 처럼 validation에 대한 joint goal accuracy(JGA)가 두번째 epoch부터 하락하면서 overfitting이 크게 나고 있음을 확인할 수 있었음.
+
 ![image](https://user-images.githubusercontent.com/51700219/119657475-e867f200-be66-11eb-898c-e33119e9455a.png)
  - drop out을 0.2로 해주었더니 아래처럼 약간은 나아졌으나 중간중간에 overfit이 계속 나는것이 보인다.
+
 ![image](https://user-images.githubusercontent.com/51700219/119661037-d8eaa800-be6a-11eb-8b27-ea5800fda1db.png)
  - 여기서 JGA가 0.81정도 되는 epoch의 모델을 제출해 보았다. baseline 모델은 JGA가 0.75정도 였으므로 리더보드상의 성능도 오를 것으로 기대했다.
  - 그러나 제출하고 보니 기존모델보다도 낮게 나왔다. 결과는 아래와 같다.
