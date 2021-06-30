@@ -24,6 +24,17 @@
  - 이전보다 JGA가 더 안정적으로 오르고 있는 모습을 볼 수 있다. 이때도 JGA가 0.81일 때의 모델을 제출하였더니 리더보드 상에서는 0.71로 나왔다.  
 
 ## transformer decoder를 사용시 P^history를 제거해 보았다.
+ - P^vocab과 P^history는 다음과 같이 계산된다.
+ - P^vocab은 j번째 slot value에 대한 k번째 decoding step의 hidden state(h_jk^dec)을 고려하여 만든다.
+ - 즉, P^vocab는 현재 decoding step의 hidden state(h_jk^dec)만을 고려하여 만들어낸 (모든 vocab에 대한)확률분포 이다.
+ - P^history는 dialogue context에 대한 encoder의 output(H_t)와 h_jk^dec를 이용하여 만든다.
+ - 즉, P^history는 현재 h_jk^dec를 고려했을 때 dialogue context의 어느 부분에 attention을 줄 지를 계산하고 있는 것이다. 
+![image](https://user-images.githubusercontent.com/51700219/123916402-931a8580-d9bc-11eb-81f4-1f6f806cf4ee.png)
+ - 이를 이용하여 최종 output인 P^final이 다음과 같이 계산된다. P^final은 전체 vocab에 대한 확률분포이다.
+
+![image](https://user-images.githubusercontent.com/51700219/123916986-3cfa1200-d9bd-11eb-8c94-1fb3718ea3cb.png)
+ - 실제 코드에서는 P^history를 pytorch의 scatter_add를 통해 더한다.
+ - 
  - Transformer의 decoder는 encoder의 output과도 attention을 수행하므로 이를 통해 dialogue context를 반영할 수 있을 것이라 생각하였다..
  - 오히려 p^history를 scatter_add를 통해 최종 확률분포에 반영하는 방식은 뭔가 휴리스틱하다는 느낌이 들었다(data-driven way가 아닌 것 같음).
  - 또한 p^gen을 통해 더해주는 부분도 모델의 표현력을 제한시키는 것처럼 보였다.
