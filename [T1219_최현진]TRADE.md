@@ -45,4 +45,8 @@
  - Transformer의 decoder는 encoder의 output과도 attention을 수행하므로(encoder-decoder attention) 이를 통해 dialogue context를 반영할 수 있을 것이라 생각하였다.
  - 오히려 p^history를 scatter_add를 통해 최종 확률분포에 반영하는 방식은 뭔가 휴리스틱하다는 느낌이 들었다(data-driven way가 아닌 것 같음). dialogue context에 자주 등장하는 단어의 확률을 높여주는 것이 맞는 걸까? 물론 dialogue context안에 target이 되는 value가 다른 토큰보다 자주 등장할 수 있지만 상관없는 토큰들도 자주 등장할 수 있다. 다만 이런 부분이 크게 상관이 있을지는 확실치 않다. 실험을 해봐야 알 수 있을 것 같다.
 
- - Transformer decoder를 사용할 때 P^history를 빼고 하니(P^vocab만 계산하여 P^final로 사용하였음) 성능이 아주 약간 좋아졌다. 의미있는 차이는 아닌 듯 하지만 쓸데없는 계산을 없앴다는 점에서 의미가 있는 것 같다.
+ - Transformer decoder를 사용할 때 P^history를 빼고 하니(P^vocab만 계산하여 P^final로 사용하였음) validation에 대한 성능이 좋아졌다.
+ - TRADE_v4 : P^history를 뺀 모델, TRADE_v5 : P^history를 사용한 모델.
+![image](https://user-images.githubusercontent.com/51700219/123922679-3cfd1080-d9c3-11eb-8bc8-13db85bdcdcc.png)
+![image](https://user-images.githubusercontent.com/51700219/123922736-4be3c300-d9c3-11eb-8b7a-914d0183c6e6.png)
+![image](https://user-images.githubusercontent.com/51700219/123922790-58681b80-d9c3-11eb-9ae6-4a75d16d1e16.png)
