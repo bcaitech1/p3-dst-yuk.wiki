@@ -1,5 +1,7 @@
 # decoder를 GRU에서 Transformer decoder로 변경.
- - transformer의 self attention을 이용하여 이전 timestep에서 예측한 토큰들까지 고려하여 slot value를 generation하는 모델을 만들고자 transformer의 decoder를 구현하였다. 
+ - 기존 TRADE 모델은 encoder(pretrained bert)의 CLS output을 decoder인 GRU의 initial hidden state로 주고 있었다.
+ - 이러한 방식은 RNN계열의 long term dependency문제를 야기한다. 즉, encoder의 output에 담긴 정보가 뒤로 갈수록 잊혀질 수 있다. 
+ - TRADE 모델은 p^history를 통해 encoder의 output을 매 decoding step마다 반영하고 있긴 하다. 다만, 그 방식이 좀 휴리스틱한 느낌이 든다.
 ## overfitting issue
  - 처음에는 decoder layer를 3개 쌓고 drop out rate를 0.05로 주고 학습하였음.
  - 아래 그림에서 처럼 validation에 대한 joint goal accuracy(JGA)가 두번째 epoch부터 하락하면서 overfitting이 크게 나고 있음을 확인할 수 있었음.
