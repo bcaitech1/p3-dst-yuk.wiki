@@ -1,5 +1,5 @@
 # decoder를 GRU에서 Transformer decoder로 변경.
-
+ - transformer의 self attention을 이용하여 이전 timestep에서 예측한 토큰들까지 고려하여 slot value를 generation하는 모델을 만들고자 transformer의 decoder를 구현하였다. 
 ## overfitting issue
  - 처음에는 decoder layer를 3개 쌓고 drop out rate를 0.05로 주고 학습하였음.
  - 아래 그림에서 처럼 validation에 대한 joint goal accuracy(JGA)가 두번째 epoch부터 하락하면서 overfitting이 크게 나고 있음을 확인할 수 있었음.
@@ -13,7 +13,7 @@
 
 |모델|validation JGA|leaderboard JGA|
 |------|---|---|
-|TRADE baseline|0.75|0.70|
+|TRADE baseline|0.75|0.6929|
 |TRADE transformer decoder|0.81|0.67|
  - validation set에 대한 결과가 더 좋은데 리더보드상의 결과는 더 나쁠 수가 있는지 생각해보았다.
  - 아마 train, validation과 리더보드 데이터가 많이 다르다면 가능할 것 같다. 
@@ -47,6 +47,7 @@
 
  - Transformer decoder를 사용할 때 P^history를 빼고 하니(P^vocab만 계산하여 P^final로 사용하였음) validation에 대한 성능이 좋아졌다.
  - TRADE_v4 : P^history를 뺀 모델, TRADE_v5 : P^history를 사용한 모델.
+
 ![image](https://user-images.githubusercontent.com/51700219/123922679-3cfd1080-d9c3-11eb-8bc8-13db85bdcdcc.png)
 ![image](https://user-images.githubusercontent.com/51700219/123922736-4be3c300-d9c3-11eb-8b7a-914d0183c6e6.png)
 ![image](https://user-images.githubusercontent.com/51700219/123922790-58681b80-d9c3-11eb-9ae6-4a75d16d1e16.png)
