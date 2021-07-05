@@ -42,7 +42,6 @@
  - scatter_add를 적용하는 것을 간단히 요약하면 dialogue context에 자주 등장한 토큰의 확률값을 더 올려주는 방식이라 할 수 있다.
 
 
-#### GRU를 사용하는 TRADE decoder를 Transformer decoder로 바꾸었다.
 
  - Transformer의 decoder는 encoder의 output과도 attention을 수행하므로(encoder-decoder attention) 이를 통해 dialogue context를 반영할 수 있을 것이므로 P^history를 빼도 될 것이라 생각하였다.
  - 오히려 p^history를 scatter_add를 통해 최종 확률분포에 반영하는 방식은 뭔가 휴리스틱하다는 느낌이 들었다(data-driven way가 아닌 것 같음). dialogue context에 자주 등장하는 단어의 확률을 높여주는 것이 맞는 걸까? 물론 dialogue context안에 target이 되는 value가 다른 토큰보다 자주 등장할 수 있지만 상관없는 토큰들도 자주 등장할 수 있다. 다만 이런 부분이 크게 상관이 있을지는 확실치 않다. 실험을 해봐야 알 수 있을 것 같다.
