@@ -1,6 +1,6 @@
 # decoder를 GRU에서 Transformer decoder로 변경.
  - 기존 TRADE 모델은 encoder(pretrained bert)의 CLS output을 decoder인 GRU의 initial hidden state로 주고 있었다.
- - 이러한 방식은 RNN계열의 long term dependency문제를 야기한다. 즉, encoder의 output에 담긴 정보가 뒤로 갈수록 잊혀질 수 있다. 
+ - 이러한 방식은 RNN계열의 long term dependency문제를 야기한다. 즉, encoder의 output에 담긴 정보가 뒤로 갈수록 잊혀질 수 있다. 또한 decoder의 input에 대한 정보도 뒤로 갈수록 잊혀질 수 있다. 다만 특정 slot에 대한 value자체는 그리 길지 않기 때문에 decoder의 input에 대한 정보가 잊혀지는 영향은 많지 않을것 이라고 생각된다
  - TRADE 모델은 p^history를 통해 encoder의 output을 매 decoding step마다 반영하고 있긴 하다. 다만, 그 방식이 좀 휴리스틱한 느낌이 든다.
 ## overfitting issue
  - 처음에는 decoder layer를 3개 쌓고 drop out rate를 0.05로 주고 학습하였음.
