@@ -28,6 +28,10 @@
 ![image](https://user-images.githubusercontent.com/51700219/119662739-ac379000-be6c-11eb-94da-d045f832a362.png)
  - 이전보다 JGA가 더 안정적으로 오르고 있는 모습을 볼 수 있다. 이때도 JGA가 0.81일 때의 모델을 제출하였더니 리더보드 상에서는 0.71로 나왔다.  
 
+#### 왜 overfitting이 일어났을까?
+ - 일단 transformer decoder는 GRU보다 파라미터 갯수가 더 많아서 오버피팅이 일어나기 쉬울 수 있다.
+ - 또한 GRU를 사용할때는 teacher forcing ratio를 0.5로 주고 하였다. 근데 transformer는 모든 time step에 대한 계산을 병렬로 처리하기 때문에 어쩔 수 없이 teacher forcing ratio가 1이 된다. 학습시 teacher forcing을 항상 해준다는 것인데 이렇게 하면 학습할 때 target token값에 크게 의존하게 된다. 이 경우 test시에 특정 time step에서 target을 잘못 예측하면 이를 input으로 받는 다음 time step에서는 제대로 대응할 수 없게된다. 이를 exposure bias라 한다. 
+
 ## transformer decoder를 사용시 P^history를 제거해 보았다.
 #### TRADE decoder에서의 계산 방식
  - P^vocab과 P^history는 다음과 같이 계산된다.
