@@ -4,7 +4,6 @@
  - 기존 TRADE 모델은 encoder(pretrained bert)의 CLS output을 decoder인 GRU의 initial hidden state로 주고 있었다.
  - 이러한 방식은 encoder-decoder모델에서의 bottle neck문제를 야기한다. 즉, input의 중요한 정보들이 cls토큰 하나에 들어가기에는 너무 많아서 몇몇 중요한 정보들이 버려질 수 있다. 이러한 현상 때문에 dialogue context에 그대로 드러나있는 value들도 잘 예측하지 못하는 경우가 발생하는 것이 아닐까? 
  - 또한 decoder의 input에 대한 정보도 뒤로 갈수록 잊혀질 수 있다. 다만 특정 slot에 대한 value자체는 그리 길지 않기 때문에 decoder의 input에 대한 정보가 잊혀지는 영향은 많지 않을것 이라고 생각된다
- - 또한 TRADE 모델은 p^history를 통해 encoder의 output을 매 decoding step마다 반영하고 있긴 하다. 다만, 그 방식이 완전히 데이터를 기반으로하는 방식(data-driven way)은 아닌 느낌이 든다.
 ## overfitting issue
  - 처음에는 decoder layer를 3개 쌓고 drop out rate를 0.05로 주고 학습하였음.
  - 아래 그림에서 처럼 validation에 대한 joint goal accuracy(JGA)가 두번째 epoch부터 하락하면서 overfitting이 크게 나고 있음을 확인할 수 있었음.
