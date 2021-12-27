@@ -3,7 +3,18 @@
  - 아래 예시는 숙소예약을 할 경우의 예시이다.
  
 ![image](https://user-images.githubusercontent.com/51700219/147436928-e5868b85-2cc5-407d-883c-9aa69861b9f0.png)
- - 예시에서 sys는 챗봇, user는 유저, B는 dialogue state를 말한다.
+ - 예시에서 sys는 챗봇, user는 유저, B는 dialogue state를 말한다. B의 밑첨자는 turn을 의미한다. 유저와 챗봇사이의 질문과 답변 한 세트가 하나의 turn이고 전체 dialogue는 여러 turn으로 이루어진다.
+ - 각 turn마다 dialogue state를 보면 숙소의 지역, 종류, 인터넷 가능 여부, 가격대 등등의 정보를 유저와 챗봇사이의 대화로부터 추출하고 있다. 이런식으로 챗봇이 유저가 원하는 숙소에 예약을 하기 위해 필요한 정보를 tracking하는 것이다.
+ - 여기서 숙소의 지역, 종류 ,인터넷 가능, 가격대 등을 slot이라고 한고 서울중앙, 호텔, yes, dontcare를 각 slot에 대한 value라고 한다.
+ - 정리하면 Dialogue State Tracking은 주어진 task 수행에 필요한 slot-value pair들을 찾는 기술이다.
+
+# TRADE 모델 소개
+ - TRADE는 dialogue state tracking에 쓰이는 모델중 하나이다.
+ - 구조는 다음과 같다.
+
+![image](https://user-images.githubusercontent.com/51700219/147438453-170beaa8-4e5d-40b1-b34a-957f01eaebff.png)
+ - utterance encoder와 state generator는 둘다 GRU로 이루어져 있다. 다만 encoder부분은 bidirectional 이다.
+ 
 # decoder를 GRU에서 Transformer decoder로 변경.
  - 일단 Transformer를 쓰면 어떨까 하는 생각의 시작은 모델이 제대로 예측하지 못하는 예시들을 보면서 시작되었다.
  - 대부분의 value들은 dialogue context에 그대로 드러나 있다. 근데 이렇게 대놓고 드러나 있음에도 value를 제대로 예측하지를 못한다.
