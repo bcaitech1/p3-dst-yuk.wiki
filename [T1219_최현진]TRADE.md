@@ -14,8 +14,11 @@
 
 ![image](https://user-images.githubusercontent.com/51700219/147438453-170beaa8-4e5d-40b1-b34a-957f01eaebff.png)
  - utterance encoder와 state generator는 둘다 GRU로 이루어져 있다. 다만 encoder부분은 bidirectional 이다.
- 
-# decoder를 GRU에서 Transformer decoder로 변경.
+ - utterance encoder가 유저와 챗봇사이의 대화를 input으로 받아서 인코딩한 후 이를 state generator에게 주면 state generator는 각 slot에 대한 value를 generate한다.
+
+# 실험기록
+
+## TRADE의 decoder를 GRU에서 Transformer decoder로 변경.
  - 일단 Transformer를 쓰면 어떨까 하는 생각의 시작은 모델이 제대로 예측하지 못하는 예시들을 보면서 시작되었다.
  - 대부분의 value들은 dialogue context에 그대로 드러나 있다. 근데 이렇게 대놓고 드러나 있음에도 value를 제대로 예측하지를 못한다.
  - 기존 TRADE 모델은 encoder(pretrained bert)의 CLS output을 decoder인 GRU의 initial hidden state로 주고 있었다.
