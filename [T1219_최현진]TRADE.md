@@ -1,10 +1,16 @@
+# Dialogue State Tracking 소개
+ - Dialogue State Tracking은 유저가 챗봇을 통해 숙소예약, 식당예약, 관광지검색과 같은 특정 task를 이루고 싶을 때 유저와 챗봇사이의 대화를 통해 특정 task 수행에 필요한 정보를 tracking하는 기술을 말한다.
+ - 아래 예시는 숙소예약을 할 경우의 예시이다.
+ 
+![image](https://user-images.githubusercontent.com/51700219/147436928-e5868b85-2cc5-407d-883c-9aa69861b9f0.png)
+ - 예시에서 sys는 챗봇, user는 유저, B는 dialogue state를 말한다.
 # decoder를 GRU에서 Transformer decoder로 변경.
  - 일단 Transformer를 쓰면 어떨까 하는 생각의 시작은 모델이 제대로 예측하지 못하는 예시들을 보면서 시작되었다.
  - 대부분의 value들은 dialogue context에 그대로 드러나 있다. 근데 이렇게 대놓고 드러나 있음에도 value를 제대로 예측하지를 못한다.
  - 기존 TRADE 모델은 encoder(pretrained bert)의 CLS output을 decoder인 GRU의 initial hidden state로 주고 있었다.
  - 이러한 방식은 encoder-decoder모델에서의 bottle neck문제를 야기한다. 즉, input의 중요한 정보들이 cls토큰 하나에 들어가기에는 너무 많아서 몇몇 중요한 정보들이 버려질 수 있다. 이러한 현상 때문에 dialogue context에 그대로 드러나있는 value들도 잘 예측하지 못하는 경우가 발생하는 것이 아닐까? 
  - 또한 decoder의 input에 대한 정보도 뒤로 갈수록 잊혀질 수 있다. 다만 특정 slot에 대한 value자체는 그리 길지 않기 때문에 decoder의 input에 대한 정보가 잊혀지는 영향은 많지 않을것 이라고 생각된다
-## overfitting issue
+### overfitting issue
  - 처음에는 decoder layer를 3개 쌓고 drop out rate를 0.05로 주고 학습하였음.
  - 아래 그림에서 처럼 validation에 대한 joint goal accuracy(JGA)가 두번째 epoch부터 하락하면서 overfitting이 크게 나고 있음을 확인할 수 있었음.
 
