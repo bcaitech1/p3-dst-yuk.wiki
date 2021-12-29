@@ -58,7 +58,7 @@
  
 ![image](https://user-images.githubusercontent.com/51700219/123916402-931a8580-d9bc-11eb-81f4-1f6f806cf4ee.png)
  - P^vocab은 j번째 slot value에 대한 k번째 decoding step의 hidden state(h_jk^dec)을 고려하여 만든다.
- - 즉, P^vocab는 현재 decoding step의 hidden state(h_jk^dec)만을 고려하여 만들어낸 (모든 vocab에 대한)확률분포 이다.
+ - 즉, P^vocab는 현재 decoding step의 hidden state(h_jk^dec)만을 고려하여 만들어낸 (모든 토큰에 대한)확률분포 이다.
  - P^history는 dialogue context에 대한 encoder의 output(H_t)와 h_jk^dec를 이용하여 만든다.
  - 즉, P^history는 현재 h_jk^dec를 고려했을 때 dialogue context의 어느 부분에 attention을 줄 지를 계산하고 있는 것이다. 
  - P^vocab와 P^history를 이용하여 최종 output인 P^final이 다음과 같이 계산된다. P^final은 전체 vocab에 대한 최종 확률분포이다.
@@ -71,7 +71,7 @@
 
 
  - Transformer의 decoder는 encoder의 output과도 attention을 수행하므로(encoder-decoder attention) 이를 통해 dialogue context를 반영할 수 있을 것이므로 P^history를 빼도 될 것이라 생각하였다.
- - 오히려 p^history를 scatter_add를 통해 최종 확률분포에 반영하는 방식은 뭔가 data-driven way가 아닌 것 같다. dialogue context에 자주 등장하는 단어의 확률을 높여주는 것이 맞는 걸까? 물론 dialogue context안에 target이 되는 value가 다른 토큰보다 자주 등장할 수 있지만 상관없는 토큰들도 자주 등장할 수 있다. 또한, value의 토큰들이 자주 등장한다고 하더라도 문제가 될 수 있을 것 같다. 이미 앞에서 예측한 토큰은 다음 time step에서는 확률이 낮아야 하기 때문이다. 안그러면 똑같은 토큰이 또 예측될 수 도 있을 것이다. 다만 이런 부분이 크게 상관이 있을지는 확실치 않다. 실험을 해봐야 알 수 있을 것 같다.
+ - 오히려 scatter_add를 통해 p^history를 최종 확률분포에 반영하는 것은 잘못된 것 같다. dialogue context에 자주 등장하는 단어의 확률을 높여주는 것이 맞는 걸까? 물론 dialogue context안에 target이 되는 value가 다른 토큰보다 자주 등장할 수 있지만 상관없는 토큰들도 자주 등장할 수 있다. 또한, value의 토큰들이 자주 등장한다고 하더라도 문제가 될 수 있다. 이미 앞에서 예측한 토큰은 다음 time step에서는 확률이 낮아야 하기 때문이다. 안그러면 똑같은 토큰이 또 예측될 수 도 있을 것이다.
 
  - Transformer decoder를 사용할 때 P^history를 빼고 하니(P^vocab만 계산하여 P^final로 사용하였음) validation에 대한 성능이 좋아졌다.
  - TRADE_v4 : P^history를 뺀 모델, TRADE_v5 : P^history를 사용한 모델.
