@@ -15,6 +15,7 @@
 ![image](https://user-images.githubusercontent.com/51700219/147438453-170beaa8-4e5d-40b1-b34a-957f01eaebff.png)
  - utterance encoder와 state generator는 둘다 GRU로 이루어져 있다. 다만 encoder부분은 bidirectional 이다.
  - utterance encoder가 유저와 챗봇사이의 대화를 input으로 받아서 인코딩한 후 이를 state generator에게 주면 state generator는 각 slot에 대한 value를 generate한다.
+ - 즉, 유저와 챗봇사이의 대화를 보고 slot-value pair를 찾고 있는 것이다.
 
 # 실험기록
 
