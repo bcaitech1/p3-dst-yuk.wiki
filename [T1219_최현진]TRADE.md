@@ -41,7 +41,7 @@
  - drop out을 0.2로 해주었더니 아래처럼 약간은 나아졌으나 중간중간에 overfit이 계속 나는것이 보인다.
 
 ![image](https://user-images.githubusercontent.com/51700219/119661037-d8eaa800-be6a-11eb-8b27-ea5800fda1db.png)
- - 여기서 JGA가 0.81정도 되는 epoch의 모델을 제출해 보았다. baseline 모델은 JGA가 0.75정도 였으므로 리더보드상의 성능도 오를 것으로 기대했다.
+ - 여기서 JGA가 0.81정도 되는 epoch의 모델을 제출해 보았다. baseline 모델(GRU를 decoder로 사용하는 모델)은 JGA가 0.75정도 였으므로 리더보드상의 성능도 오를 것으로 기대했다.
  - 그러나 제출하고 보니 기존모델보다도 낮게 나왔다. 결과는 아래와 같다.
 
 |모델|validation JGA|leaderboard JGA|
@@ -57,7 +57,7 @@
  - 이전보다 JGA가 더 안정적으로 오르고 있는 모습을 볼 수 있다. 이때도 JGA가 0.81일 때의 모델을 제출하였더니 리더보드 상에서는 0.71로 나왔다.  
 
 #### 왜 overfitting이 일어났을까?
- - 일단 transformer decoder는 GRU보다 파라미터 갯수가 더 많아서 오버피팅이 일어나기 쉬울 수 있다.
+ - 일단 transformer decoder는 GRU보다 파라미터 갯수가 더 많아서 오버피팅이 일어나기 쉬울 수 있다. 다르게 얘기하면 Transformer decoder는 attention weight를 계산하는 방법도 학습해야 하기 때문에 필요한 데이터 수가 많아진다.
  - 또한 GRU를 사용할때는 teacher forcing ratio를 0.5로 주고 하였다. 근데 transformer는 모든 time step에 대한 계산을 병렬로 처리하기 때문에 어쩔 수 없이 teacher forcing ratio가 1이 된다. 학습시 teacher forcing을 항상 해준다는 것인데 이렇게 하면 학습할 때 target token값에 크게 의존하게 된다. 이 경우 test시에 특정 time step에서 target을 잘못 예측하면 이를 input으로 받는 다음 time step에서는 제대로 대응할 수 없게된다. 이를 exposure bias라 한다. 
 
 ## transformer decoder를 사용시 P^history를 제거해 보았다.
