@@ -29,8 +29,10 @@
  - 일단 Transformer를 쓰면 어떨까 하는 생각의 시작은 모델이 제대로 예측하지 못하는 예시들을 보면서 시작되었다.
  - 각 slot(숙소의 지역, 종류, 인터넷 가능 여부, 가격대 등등)에 대한 value들(서울중앙, 호텔, yes, dontcare 등등)은 dialogue context(dialogue context는 유저와 챗봇사이의 대화를 뜻한다)에 그대로 드러나 있다. 근데 이렇게 대놓고 드러나 있음에도 value를 제대로 예측하지 못하는 경우가 많았다.
  - 기존 TRADE 모델은 encoder(pretrained bert)의 CLS output을 decoder인 GRU의 initial hidden state로 주고 있었다.
- - 이러한 방식은 encoder-decoder모델에서의 bottle neck문제를 야기한다. 즉, dialogue state에 있는 중요한 정보들이 CLS output 하나에 인코딩 되기에는 정보량이 너무 많아서 몇몇 중요한 정보들이 버려질 수 있다. 이러한 현상 때문에 dialogue context에 그대로 드러나있는 value들도 잘 예측하지 못하는 경우가 발생하는 것이라는 가설을 세웠다. 
- - dialogue context를 decoder에 더 잘 전달할 수 있는 방법으로 attention이 있다. Transformer구조의 decoder는 attention을 이용하여 encoder의 output들을 전부 고려하기 때문에 위에서 언급한 문제를 완화시켜줄 수 있을 것이라 생각하였다.
+ - 이러한 방식은 encoder-decoder모델에서의 bottle neck문제를 야기한다. 즉, dialogue state에 있는 중요한 정보들이 CLS output 하나에 인코딩 되기에는 정보량이 너무 많아서 몇몇 중요한 정보들이 버려질 수 있다.
+ - dialogue context를 decoder에 더 잘 전달할 수 있는 방법으로 attention이 있다. 기존 TRADE 모델에서도 encoder output들에 대한 attention weight를 계산하여 decoder에 반영하는 부분이 있다(P^history를 계산하는 부분). 그러나 계산방식이 Transformer에 비해 단순하다.
+ - 또한 이를 decoder에 반영하는 과정에서 scatter_add라는 파이토치 함수를 사용하는데 이 방식이 잘못된 것이라 생각하였다(여기서 좀더 자세히 설명:https://github.com/bcaitech1/p3-dst-yuk/wiki/%5BT1219_%EC%B5%9C%ED%98%84%EC%A7%84%5DTRADE#transformer-decoder%EB%A5%BC-%EC%82%AC%EC%9A%A9%EC%8B%9C-phistory%EB%A5%BC-%EC%A0%9C%EA%B1%B0%ED%95%B4-%EB%B3%B4%EC%95%98%EB%8B%A4).
+ - 그래서 Transformer구조의 decoder를 이용해보자는 생각을 하게 되었다.
  - 이건 여담이지만 dialogue state tracking이라는 task가 낯설면서 복잡하기도 하고 구현자체도 많이 복잡하다. 여기에 복잡한 Transformer decoder를 적용하는 것은 매우 복잡했다. Transformer decoder는 내가 이전에 파이토치로 처음부터 구현했던 Transformer 코드에서 decoder부분만 가져왔는데 이걸 그대로 쓸 수는 없었고 TRADE에 맞게 고치는 작업이 필요했는데 이게 굉장히 복잡해서 애먹었다. 그래도 달리 방법이 없으니 계속 코드리뷰하고 데이터가 어떻게 흐르는지, .view나 .permutation, .repeat 함수들을 어떻게 해야 하는지를 A4용지에 그려가면서 구현하였다.
 
 ### overfitting issue
@@ -57,19 +59,17 @@
  - 이전보다 JGA가 더 안정적으로 오르고 있는 모습을 볼 수 있다. 이때도 JGA가 0.81일 때의 모델을 제출하였더니 리더보드 상에서는 0.71로 나왔다.  
 
 #### 왜 overfitting이 일어났을까?
- - 일단 transformer decoder는 GRU보다 파라미터 갯수가 더 많아서 오버피팅이 일어나기 쉬울 수 있다. 다르게 얘기하면 Transformer decoder는 attention weight를 계산하는 방법도 학습해야 하기 때문에 필요한 데이터 수가 많아진다.
+ - 일단 transformer decoder는 GRU보다 파라미터 갯수가 더 많아서 오버피팅이 일어나기 쉬울 수 있다.
  - 또한 GRU를 사용할때는 teacher forcing ratio를 0.5로 주고 하였다. 근데 transformer는 모든 time step에 대한 계산을 병렬로 처리하기 때문에 어쩔 수 없이 teacher forcing ratio가 1이 된다. 학습시 teacher forcing을 항상 해준다는 것인데 이렇게 하면 학습할 때 target token값에 크게 의존하게 된다. 이 경우 test시에 특정 time step에서 target을 잘못 예측하면 이를 input으로 받는 다음 time step에서는 제대로 대응할 수 없게된다. 이를 exposure bias라 한다. 
 
-## transformer decoder를 사용시 P^history를 제거해 보았다.
-#### TRADE decoder에서의 계산 방식
- - P^vocab과 P^history는 다음과 같이 계산된다.
+## transformer decoder를 사용시 P^history를 제거하였다.
+ - GRU가 decoder로 사용되는 baseline 모델에서는 P^vocab과 P^history라는 값이 다음과 같이 계산된다.
  
 ![image](https://user-images.githubusercontent.com/51700219/123916402-931a8580-d9bc-11eb-81f4-1f6f806cf4ee.png)
- - P^vocab은 j번째 slot value에 대한 k번째 decoding step의 hidden state(h_jk^dec)을 고려하여 만든다.
- - 즉, P^vocab는 현재 decoding step의 hidden state(h_jk^dec)만을 고려하여 만들어낸 (모든 토큰에 대한)확률분포 이다.
- - P^history는 dialogue context에 대한 encoder의 output(H_t)와 h_jk^dec를 이용하여 만든다.
- - 즉, P^history는 현재 h_jk^dec를 고려했을 때 dialogue context의 어느 부분에 attention을 줄 지를 계산하고 있는 것이다. 
- - P^vocab와 P^history를 이용하여 최종 output인 P^final이 다음과 같이 계산된다. P^final은 전체 vocab에 대한 최종 확률분포이다.
+ - P^vocab을 간단히 말하면 GRU의 hidden state(h_jk^dec)만을 고려하여 만들어낸 (모든 토큰에 대한)확률분포라고 할 수 이다.
+ - P^history는 dialogue context에 대한 encoder의 output(H_t)와 GRU의 hidden state를 이용하여 만든다.
+ - 즉, P^history는 GRU의 hidden state를 고려했을 때 dialogue context의 어느 토큰에 attention을 줄 지를 계산하고 있는 것이다. 
+ - P^vocab와 P^history를 이용하여 최종 output인 P^final이 다음과 같이 계산된다. P^final은 전체 토큰에 대한 최종 확률분포이다.
 
 ![image](https://user-images.githubusercontent.com/51700219/123916986-3cfa1200-d9bd-11eb-8c94-1fb3718ea3cb.png)
  - P^vocab만으로 하지 않고 P^history도 사용하는 것은 dialogue context까지 고려하여 현재 step의 토큰을 예측하겠다는 것이다.
@@ -78,8 +78,7 @@
 
 
 
- - Transformer의 decoder는 encoder의 output과도 attention을 수행하므로(encoder-decoder attention) 이를 통해 dialogue context를 반영할 수 있을 것이므로 P^history를 빼도 될 것이라 생각하였다.
- - 오히려 scatter_add를 통해 p^history를 최종 확률분포에 반영하는 것은 잘못된 것 같다. dialogue context에 자주 등장하는 단어의 확률을 높여주는 것이 맞는 걸까? 물론 dialogue context안에 target이 되는 value가 다른 토큰보다 자주 등장할 수 있지만 상관없는 토큰들도 자주 등장할 수 있다. 또한, value의 토큰들이 자주 등장한다고 하더라도 문제가 될 수 있다. 이미 앞에서 예측한 토큰은 다음 time step에서는 확률이 낮아야 하기 때문이다. 안그러면 똑같은 토큰이 또 예측될 수 도 있을 것이다.
+ - 오히려 scatter_add를 통해 p^history를 최종 확률분포에 반영하는 것은 잘못된 것 같다. dialogue context에 자주 등장하는 토큰의 확률을 높여주는 것이 맞는 걸까? 물론 dialogue context안에 target이 되는 value가 다른 토큰보다 자주 등장할 수 있지만 상관없는 토큰들도 자주 등장할 수 있다. 이런식으로 등장 횟수로 가중치를 주는 것은 옳지 않아 보였다.
 
  - Transformer decoder를 사용할 때 P^history를 빼고 하니(P^vocab만 계산하여 P^final로 사용하였음) validation에 대한 성능이 좋아졌다.
  - TRADE_v4 : P^history를 뺀 모델, TRADE_v5 : P^history를 사용한 모델.
