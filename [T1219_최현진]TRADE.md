@@ -17,6 +17,12 @@
  - utterance encoder가 유저와 챗봇사이의 대화를 input으로 받아서 인코딩한 후 이를 state generator에게 주면 state generator는 각 slot에 대한 value를 generate한다.
  - 즉, 유저와 챗봇사이의 대화를 보고 slot-value pair를 찾고 있는 것이다.
 
+# 평가 metric 소개
+![image](https://user-images.githubusercontent.com/51700219/147808078-711cd216-2d0d-4e82-b9c2-1c1b351204e8.png)
+![image](https://user-images.githubusercontent.com/51700219/147808146-b18892ba-2603-427b-bbb6-1dce12966567.png)
+ - JGA(Joint Goal Accuracy)를 이용.
+ - 모든 slot에 대한 정답 value와 예측 value가 같은 데이터의 개수를 전체 데이터의 개수로 나눈다.
+
 # 실험기록
 
 ## TRADE의 decoder를 GRU에서 Transformer decoder로 변경.
