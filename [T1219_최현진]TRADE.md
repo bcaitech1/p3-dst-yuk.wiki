@@ -21,9 +21,9 @@
 
 ## TRADE의 decoder를 GRU에서 Transformer decoder로 변경.
  - 일단 Transformer를 쓰면 어떨까 하는 생각의 시작은 모델이 제대로 예측하지 못하는 예시들을 보면서 시작되었다.
- - 대부분의 value들은 dialogue context에 그대로 드러나 있다. 근데 이렇게 대놓고 드러나 있음에도 value를 제대로 예측하지를 못한다.
+ - 각 slot(숙소의 지역, 종류, 인터넷 가능 여부, 가격대 등등)에 대한 value들(서울중앙, 호텔, yes, dontcare 등등)은 dialogue context(dialogue context는 유저와 챗봇사이의 대화를 뜻한다)에 그대로 드러나 있다. 근데 이렇게 대놓고 드러나 있음에도 value를 제대로 예측하지 못하는 경우가 많았다.
  - 기존 TRADE 모델은 encoder(pretrained bert)의 CLS output을 decoder인 GRU의 initial hidden state로 주고 있었다.
- - 이러한 방식은 encoder-decoder모델에서의 bottle neck문제를 야기한다. 즉, input의 중요한 정보들이 cls토큰 하나에 들어가기에는 너무 많아서 몇몇 중요한 정보들이 버려질 수 있다. 이러한 현상 때문에 dialogue context에 그대로 드러나있는 value들도 잘 예측하지 못하는 경우가 발생하는 것이 아닐까? 
+ - 이러한 방식은 encoder-decoder모델에서의 bottle neck문제를 야기한다. 즉, dialogue state에 있는 중요한 정보들이 CLS output 하나에 인코딩 되기에는 정보량이 너무 많아서 몇몇 중요한 정보들이 버려질 수 있다. 이러한 현상 때문에 dialogue context에 그대로 드러나있는 value들도 잘 예측하지 못하는 경우가 발생하는 것이 아닐까? 
 
 ### overfitting issue
  - 처음에는 Transformer decoder layer를 3개 쌓고 drop out rate를 0.05로 주고 학습하였다.
