@@ -1,5 +1,5 @@
 # Dialogue State Tracking 소개
- - Dialogue State Tracking은 유저가 챗봇을 통해 숙소예약, 식당예약, 관광지검색과 같은 특정 task를 이루고 싶을 때 유저와 챗봇사이의 대화를 통해 특정 task 수행에 필요한 정보를 tracking하는 기술을 말한다.
+ - Dialogue State Tracking은 유저가 챗봇을 통해 숙소예약, 식당예약, 관광지검색과 같은 특정 task를 이루고 싶을 때 유저와 챗봇사이의 대화를 통해 해당 task 수행에 필요한 정보를 tracking하는 기술을 말한다.
  - 아래 예시는 숙소예약을 할 경우의 예시이다.
  
 ![image](https://user-images.githubusercontent.com/51700219/147436928-e5868b85-2cc5-407d-883c-9aa69861b9f0.png)
