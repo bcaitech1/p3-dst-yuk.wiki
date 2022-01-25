@@ -65,19 +65,17 @@
  - GRU가 decoder로 사용되는 baseline 모델에서는 P^vocab과 P^history라는 값이 다음과 같이 계산된다.
  
 ![image](https://user-images.githubusercontent.com/51700219/123916402-931a8580-d9bc-11eb-81f4-1f6f806cf4ee.png)
- - P^vocab을 간단히 말하면 GRU의 hidden state(h_jk^dec)만을 고려하여 만들어낸 (모든 토큰에 대한)확률분포라고 할 수 이다.
+ - P^vocab을 간단히 말하면 GRU의 hidden state(h_jk^dec)만을 고려하여 만들어낸 (모든 토큰에 대한)확률분포라고 할 수 이다(E는 단어사전에 있는 모든 토큰에 대한 임베딩 테이블이다).
  - P^history는 dialogue context에 대한 encoder의 output(H_t)와 GRU의 hidden state를 이용하여 만든다.
  - 즉, P^history는 GRU의 hidden state를 고려했을 때 dialogue context의 어느 토큰에 attention을 줄 지를 계산하고 있는 것이다. 
  - P^vocab와 P^history를 이용하여 최종 output인 P^final이 다음과 같이 계산된다. P^final은 전체 토큰에 대한 최종 확률분포이다.
 
 ![image](https://user-images.githubusercontent.com/51700219/123916986-3cfa1200-d9bd-11eb-8c94-1fb3718ea3cb.png)
  - P^vocab만으로 하지 않고 P^history도 사용하는 것은 dialogue context까지 고려하여 현재 step의 토큰을 예측하겠다는 것이다.
- - 실제 코드에서는 P^history를 pytorch의 scatter_add를 통해 더한다.
- - scatter_add를 적용하는 것을 간단히 요약하면 dialogue context에 자주 등장한 토큰의 확률값을 더 올려주는 방식이라 할 수 있다.
+ - 실제 코드에서는 P^history를 pytorch의 scatter_add를 통하여 P^vocab에 더한다.
+ - scatter_add를 적용하는 방식을 간단히 요약하면 dialogue context에 자주 등장한 토큰의 확률값을 더 올려주는 방식이라 할 수 있다.
 
-
-
- - 오히려 scatter_add를 통해 p^history를 최종 확률분포에 반영하는 것은 잘못된 것 같다. dialogue context에 자주 등장하는 토큰의 확률을 높여주는 것이 맞는 걸까? 물론 dialogue context안에 target이 되는 value가 다른 토큰보다 자주 등장할 수 있지만 상관없는 토큰들도 자주 등장할 수 있다. 이런식으로 등장 횟수로 가중치를 주는 것은 옳지 않아 보였다.
+ - 다만 scatter_add를 통해 p^history를 최종 확률분포에 반영하는 것은 잘못된 것 같다. dialogue context에 자주 등장하는 토큰의 확률을 높여주는 것이 맞는 걸까? 물론 dialogue context안에 target이 되는 value가 다른 토큰보다 자주 등장할 수 있지만 상관없는 토큰들도 자주 등장할 수 있다. 이런식으로 등장 횟수로 가중치를 주는 것은 옳지 않아 보였다.
 
  - Transformer decoder를 사용할 때 P^history를 빼고 하니(P^vocab만 계산하여 P^final로 사용하였음) validation에 대한 성능이 좋아졌다.
  - TRADE_v4 : P^history를 뺀 모델, TRADE_v5 : P^history를 사용한 모델.
