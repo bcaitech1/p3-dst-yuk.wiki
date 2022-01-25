@@ -31,7 +31,6 @@
  - 기존 TRADE 모델은 encoder(pretrained bert)의 CLS output을 decoder인 GRU의 initial hidden state로 주고 있었다.
  - 이러한 방식은 encoder-decoder모델에서의 bottle neck문제를 야기한다. 즉, dialogue state에 있는 중요한 정보들이 CLS output 하나에 인코딩 되기에는 정보량이 너무 많아서 몇몇 중요한 정보들이 버려질 수 있다.
  - dialogue context를 decoder에 더 잘 전달할 수 있는 방법으로 attention이 있다. 기존 TRADE 모델에서도 encoder output들에 대한 attention weight를 계산하여 decoder에 반영하는 부분이 있다(P^history를 계산하는 부분). 그러나 계산방식이 Transformer에 비해 단순하다.
- - 또한 이를 decoder에 반영하는 과정에서 scatter_add라는 파이토치 함수를 사용하는데 이 방식이 잘못된 것이라 생각하였다(여기서 좀더 자세히 설명:https://github.com/bcaitech1/p3-dst-yuk/wiki/%5BT1219_%EC%B5%9C%ED%98%84%EC%A7%84%5DTRADE#transformer-decoder%EB%A5%BC-%EC%82%AC%EC%9A%A9%EC%8B%9C-phistory%EB%A5%BC-%EC%A0%9C%EA%B1%B0%ED%95%B4-%EB%B3%B4%EC%95%98%EB%8B%A4).
  - 그래서 Transformer구조의 decoder를 이용해보자는 생각을 하게 되었다.
  - 이건 여담이지만 dialogue state tracking이라는 task가 낯설면서 복잡하기도 하고 구현자체도 많이 복잡하다. 여기에 복잡한 Transformer decoder를 적용하는 것은 매우 복잡했다. Transformer decoder는 내가 이전에 파이토치로 처음부터 구현했던 Transformer 코드에서 decoder부분만 가져왔는데 이걸 그대로 쓸 수는 없었고 TRADE에 맞게 고치는 작업이 필요했는데 이게 굉장히 복잡해서 애먹었다. 그래도 달리 방법이 없으니 계속 코드리뷰하고 데이터가 어떻게 흐르는지, .view나 .permutation, .repeat 함수들을 어떻게 해야 하는지를 A4용지에 그려가면서 구현하였다.
 
