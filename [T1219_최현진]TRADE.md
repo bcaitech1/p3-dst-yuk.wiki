@@ -51,7 +51,7 @@
 |TRADE transformer decoder|0.81|0.67|
  - validation set에 대한 결과가 더 좋은데 리더보드상의 결과는 더 나쁠 수가 있는지 생각해보았다.
  - 아마 train, validation과 리더보드 데이터가 많이 다르다면 가능할 것 같다. 
- - baseline 모델도 validation과 리더보드에 대한 JGA가 꽤 차이가 나니 그럴 수 있을 것 같다. 그렇다면 transformer decoder를 쓴 모델은 overfit이 일어난 것이라 생각해 볼 수 있다.
+ - baseline 모델도 validation에 대한 점수보다 리더보드에 대한 점수가 많이 낮게 나오는 것을 보면 그럴 수 있을 것 같다. 그렇다면 transformer decoder를 쓴 모델은 overfit이 일어난 것이라 생각해 볼 수 있다.
  - 그리고 중간중간에 validation data에 대한 JGA가 하락하는 모습도 현재의 모델이 drop out rate를 올렸음에도 아직 overfit에 취약한 모델이라는 것을 보여준다.
  - drop out을 0.4로 주고 decoder layer를 3개에서 2개로 줄였더니 validation에 대한 JGA가 아래 그림처럼 나왔다.
 ![image](https://user-images.githubusercontent.com/51700219/119662739-ac379000-be6c-11eb-94da-d045f832a362.png)
