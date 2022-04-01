@@ -42,20 +42,20 @@
  - drop out을 0.2로 해주었더니 아래처럼 약간은 나아졌으나 중간중간에 overfit이 계속 나는것이 보인다.
 
 ![image](https://user-images.githubusercontent.com/51700219/119661037-d8eaa800-be6a-11eb-8b27-ea5800fda1db.png)
- - 여기서 JGA가 0.81정도 되는 epoch의 모델을 제출해 보았다. baseline 모델(GRU를 decoder로 사용하는 모델)은 JGA가 0.75정도 였으므로 리더보드상의 성능도 오를 것으로 기대했다.
- - 그러나 제출하고 보니 기존모델보다도 낮게 나왔다. 결과는 아래와 같다.
+ - 여기서 JGA가 0.81정도 되는 epoch의 모델을 제출해 보았다. baseline 모델(GRU를 decoder로 사용하는 모델)은 JGA가 0.75정도 였으므로 test데이터에 대한 성능도 오를 것으로 기대했다.
+ - 그러나 확인해 보니 기존모델보다도 낮게 나왔다. 결과는 아래와 같다.
 
-|모델|validation JGA|leaderboard JGA|
+|모델|validation JGA|test JGA|
 |------|---|---|
 |TRADE baseline|0.75|0.6929|
 |TRADE transformer decoder|0.81|0.67|
- - validation set에 대한 결과가 더 좋은데 리더보드상의 결과는 더 나쁠 수가 있는지 생각해보았다.
- - 아마 train, validation과 리더보드 데이터가 많이 다르다면 가능할 것 같다. 
- - baseline 모델도 validation에 대한 점수보다 리더보드에 대한 점수가 많이 낮게 나오는 것을 보면 그럴 수 있을 것 같다. 그렇다면 transformer decoder를 쓴 모델은 overfit이 일어난 것이라 생각해 볼 수 있다.
+ - validation set에 대한 결과가 더 좋은데 test에 대한 결과는 더 나쁠 수가 있는지 생각해보았다.
+ - 아마 train, validation과 test 데이터가 많이 다르다면 가능할 것 같다. 
+ - baseline 모델도 validation에 대한 점수보다 test에 대한 점수가 많이 낮게 나오는 것을 보면 그럴 수 있을 것 같다. 그렇다면 transformer decoder를 쓴 모델은 overfit이 일어난 것이라 생각해 볼 수 있다.
  - 그리고 중간중간에 validation data에 대한 JGA가 하락하는 모습도 현재의 모델이 drop out rate를 올렸음에도 아직 overfit에 취약한 모델이라는 것을 보여준다.
  - drop out을 0.4로 주고 decoder layer를 3개에서 2개로 줄였더니 validation에 대한 JGA가 아래 그림처럼 나왔다.
 ![image](https://user-images.githubusercontent.com/51700219/119662739-ac379000-be6c-11eb-94da-d045f832a362.png)
- - 이전보다 JGA가 더 안정적으로 오르고 있는 모습을 볼 수 있다. 이때도 JGA가 0.81일 때의 모델을 제출하였더니 리더보드 상에서는 0.71로 나왔다.  
+ - 이전보다 JGA가 더 안정적으로 오르고 있는 모습을 볼 수 있다. 이때도 JGA가 0.81일 때의 모델을 제출하였더니  test에 대해서는 0.71로 나왔다.  
 
 #### 왜 overfitting이 일어났을까?
  - 일단 transformer decoder는 GRU보다 파라미터 갯수가 더 많아서 오버피팅이 일어나기 쉬울 수 있다.
@@ -65,7 +65,7 @@
  - GRU가 decoder로 사용되는 baseline 모델에서는 P^vocab과 P^history라는 값이 다음과 같이 계산된다.
  
 ![image](https://user-images.githubusercontent.com/51700219/123916402-931a8580-d9bc-11eb-81f4-1f6f806cf4ee.png)
- - P^vocab을 간단히 말하면 GRU의 hidden state(h_jk^dec)만을 고려하여 만들어낸 (모든 토큰에 대한)확률분포라고 할 수 이다(E는 단어사전에 있는 모든 토큰에 대한 임베딩 테이블이다).
+ - P^vocab을 간단히 말하면 GRU의 hidden state(h_jk^dec)만을 고려하여 만들어낸 (모든 토큰에 대한)확률분포라고 할 수 있다(E는 단어사전에 있는 모든 토큰에 대한 임베딩 테이블이다).
  - P^history는 dialogue context에 대한 encoder의 output(H_t)와 GRU의 hidden state를 이용하여 만든다.
  - 즉, P^history는 GRU의 hidden state를 고려했을 때 dialogue context의 어느 토큰에 attention을 줄 지를 계산하고 있는 것이다. 
  - P^vocab와 P^history를 이용하여 최종 output인 P^final이 다음과 같이 계산된다. P^final은 전체 토큰에 대한 최종 확률분포이다.
